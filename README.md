@@ -1,0 +1,129 @@
+# lsplus
+
+`lsplus` is a compact, dependency-free directory listing tool with flexible
+sorting and output limits. The executable is named `,ls` to follow the author's
+convention of prefixing personal commands with a comma.
+
+By default, `,ls` lists the 10 most recently modified, non-hidden entries in the
+current directory. Each row contains the entry's size, modification time, and
+name.
+
+```text
+6965  2026-10-30 18:37  ,ls
+737   2026-10-30 18:37  ,ls.sh
+```
+
+## Requirements
+
+- Python 3.9 or newer
+- Linux, macOS, or another Unix-like operating system
+
+The tool uses only the Python standard library.
+
+## Installation
+
+Clone the repository and create a symlink somewhere on your `PATH`:
+
+```bash
+git clone git@github.com:diegelmannsj/lsplus.git ~/git/lsplus
+mkdir -p ~/bin
+ln -s ~/git/lsplus/,ls ~/bin/,ls
+```
+
+Ensure `~/bin` is included in `PATH`. Because the installed command is a
+symlink, updates to the repository's `,ls` file take effect immediately.
+
+## Usage
+
+```text
+,ls [OPTIONS] [PATH ...]
+```
+
+With no path, `,ls` lists the current directory. A directory argument lists its
+contents, while a file argument lists that file. Multiple paths are supported
+and displayed in separate labeled sections.
+
+| Option | Description |
+| --- | --- |
+| `-n NUMBER`, `--limit NUMBER` | Show at most this many entries per directory. Use `0` for no limit. |
+| `-s KEY`, `--sort KEY` | Sort by `time`, `name`, `size`, `extension`, or `type`. |
+| `-r`, `--reverse` | Reverse the selected sort order. |
+| `-a`, `--all` | Include hidden entries. |
+| `-d`, `--directories-first` | Group directories before other entries. |
+| `-h`, `--human-readable` | Display sizes with units such as `K`, `M`, and `G`. |
+| `--disk-usage` | Show allocated disk usage, recursively for directories. |
+| `--version` | Print the installed version. |
+| `--help` | Show command help. |
+
+Time and size sorts are descending by default, so the newest or largest entries
+appear first. Name, extension, and type sorts are ascending. `--reverse` flips
+the applicable order.
+
+## Examples
+
+Show the 20 newest entries:
+
+```bash
+,ls --limit 20
+```
+
+Show every entry alphabetically, including hidden entries:
+
+```bash
+,ls --all --limit 0 --sort name
+```
+
+Show the largest entries with human-readable sizes:
+
+```bash
+,ls --sort size --human-readable
+```
+
+Show directories first and sort names in reverse order:
+
+```bash
+,ls --sort name --reverse --directories-first
+```
+
+Calculate recursive allocated disk usage for a directory:
+
+```bash
+,ls --disk-usage --human-readable ~/Downloads
+```
+
+List multiple locations:
+
+```bash
+,ls ~/Downloads ~/Documents README.md
+```
+
+## Filename handling
+
+Paths are handled directly by Python rather than parsed from line-oriented shell
+output. Spaces and Unicode characters are preserved, while control characters
+such as newlines and tabs are escaped for readable one-entry-per-line output.
+
+Symlinks are not followed when calculating disk usage, and hard-linked files are
+not counted more than once within a single entry's calculation.
+
+## Legacy Bash version
+
+The original Bash implementation is preserved as `,ls.sh`. It remains
+executable for comparison or fallback use, but new development targets the
+Python `,ls` command.
+
+## Development
+
+Run directly from the repository:
+
+```bash
+./,ls --help
+```
+
+Check Python syntax without installing dependencies:
+
+```bash
+python3 -m py_compile ,ls
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for version history.

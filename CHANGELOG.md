@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [2.0.0] - 2026-10-30
+
+### Added
+
+- Python implementation with no third-party dependencies.
+- Sorting by modification time, name, size, extension, or entry type.
+- Configurable result limits, including unlimited output.
+- Reverse sorting and directories-first grouping.
+- Optional hidden-entry display.
+- Human-readable sizes and recursive allocated disk usage.
+- Support for files, directories, and multiple input paths.
+- Safe display of spaces, Unicode, and control characters in filenames.
+- Standard `--help` and `--version` output.
+
+### Changed
+
+- Replaced the main Bash implementation with Python.
+- Hidden entries are omitted by default, matching conventional `ls` behavior.
+- Version information is now displayed only when requested with `--version`.
+
+### Fixed
+
+- Filenames containing newlines no longer break entry processing.
+- Invalid limits and inaccessible paths now produce nonzero exit statuses.
+- Errors are reported instead of being silently discarded.
+
+### Preserved
+
+- The original version 1.1.0 Bash implementation as `,ls.sh`.
+- The default behavior of showing the 10 newest entries.
+
+## [1.1.0] - Historical
+
+### Added
+
+- Initial Bash implementation.
+- Newest-first listing of up to 10 entries.
+- Human-readable sizes and modification timestamps.
