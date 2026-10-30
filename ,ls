@@ -1,17 +1,210 @@
-#!/bin/bash
+#!/usr/bin/env python3
+"""A compact, sortable directory listing."""
 
-# Display the current version
-echo "Script version: 1.1.0"
+import argparse
+import os
+import stat
+import sys
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Callable, Iterable, List, Optional, Set, Tuple
 
-# Find items in CWD, sort by modification time (newest first), take top 10
-# We use a loop to process each item to handle size calculations correctly
-find . -maxdepth 1 -not -path '.' -printf '%T@ %p\n' | sort -rn | head -n 10 | cut -d' ' -f2- | while read -r item; do
-    # Calculate size: du -sh for files and dirs, avoiding errors for restricted files
-    size=$(du -sh "$item" 2>/dev/null | cut -f1)
-    
-    # Extract modification date in YYYY-MM-DD HH:MM format
-    mod_date=$(date -r "$item" "+%Y-%m-%d %H:%M")
-    
-    # Print formatted output: 10 chars for size, 16 for date/time, then the item name
-    printf "%-10s %-16s %s\n" "$size" "$mod_date" "$item"
-done
+
+VERSION = "2.0.0"
+
+
+@dataclass
+class Entry:
+    path: Path
+    name: str
+    size: Optional[int]
+    mtime_ns: int
+    mode: int
+
+    @property
+    def kind(self) -> str:
+        if stat.S_ISDIR(self.mode):
+            return "directory"
+        if stat.S_ISLNK(self.mode):
+            return "symlink"
+        if stat.S_ISREG(self.mode):
+            return "file"
+        return "other"
+
+    @property
+    def extension(self) -> str:
+        return self.path.suffix.casefold()
+
+
+def nonnegative_int(value: str) -> int:
+    try:
+        number = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("must be an integer") from error
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be zero or greater")
+    return number
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog=",ls",
+        add_help=False,
+        description="List directory entries with flexible sorting and limits.",
+    )
+    parser.add_argument("paths", nargs="*", default=["."], metavar="PATH")
+    parser.add_argument(
+        "-n", "--limit", type=nonnegative_int, default=10,
+        help="show at most NUMBER entries per directory (0 means unlimited)",
+        metavar="NUMBER",
+    )
+    parser.add_argument(
+        "-s", "--sort", choices=("time", "name", "size", "extension", "type"),
+        default="time", help="sort by KEY (default: time)", metavar="KEY",
+    )
+    parser.add_argument("-r", "--reverse", action="store_true", help="reverse the sort order")
+    parser.add_argument("-a", "--all", action="store_true", help="include hidden entries")
+    parser.add_argument(
+        "-d", "--directories-first", action="store_true",
+        help="group directories before other entries",
+    )
+    parser.add_argument(
+        "-h", "--human-readable", action="store_true",
+        help="display sizes in a human-readable form",
+    )
+    parser.add_argument(
+        "--disk-usage", action="store_true",
+        help="show allocated disk usage, recursively for directories",
+    )
+    parser.add_argument("--version", action="version", version="%(prog)s " + VERSION)
+    parser.add_argument("--help", action="help", help="show this help message and exit")
+    return parser.parse_args()
+
+
+def allocated_size(path: Path, seen: Optional[Set[Tuple[int, int]]] = None) -> int:
+    """Return allocated bytes without following symlinks or counting hard links twice."""
+    if seen is None:
+        seen = set()
+
+    info = path.lstat()
+    identity = (info.st_dev, info.st_ino)
+    if identity in seen:
+        return 0
+    seen.add(identity)
+
+    total = getattr(info, "st_blocks", 0) * 512
+    if stat.S_ISDIR(info.st_mode):
+        with os.scandir(path) as children:
+            for child in children:
+                total += allocated_size(Path(child.path), seen)
+    return total
+
+
+def make_entry(path: Path, use_disk_usage: bool) -> Entry:
+    info = path.lstat()
+    size = allocated_size(path) if use_disk_usage else info.st_size
+    return Entry(path=path, name=path.name, size=size, mtime_ns=info.st_mtime_ns, mode=info.st_mode)
+
+
+def collect(path: Path, include_hidden: bool, use_disk_usage: bool) -> Tuple[List[Entry], bool]:
+    entries: List[Entry] = []
+    had_error = False
+
+    try:
+        paths: Iterable[Path]
+        if path.is_dir():
+            paths = path.iterdir()
+        else:
+            paths = (path,)
+
+        for item in paths:
+            if not include_hidden and item.name.startswith("."):
+                continue
+            try:
+                entries.append(make_entry(item, use_disk_usage))
+            except OSError as error:
+                print(f",ls: cannot read {display_name(item)}: {error.strerror}", file=sys.stderr)
+                had_error = True
+    except OSError as error:
+        print(f",ls: cannot access {display_name(path)}: {error.strerror}", file=sys.stderr)
+        had_error = True
+
+    return entries, had_error
+
+
+def sort_entries(entries: List[Entry], key_name: str, reverse: bool, directories_first: bool) -> None:
+    keys: dict[str, Callable[[Entry], object]] = {
+        "time": lambda entry: entry.mtime_ns,
+        "name": lambda entry: entry.name.casefold(),
+        "size": lambda entry: entry.size if entry.size is not None else -1,
+        "extension": lambda entry: (entry.extension, entry.name.casefold()),
+        "type": lambda entry: (entry.kind, entry.name.casefold()),
+    }
+    descending_by_default = key_name in ("time", "size")
+    entries.sort(key=keys[key_name], reverse=descending_by_default != reverse)
+    if directories_first:
+        entries.sort(key=lambda entry: entry.kind != "directory")
+
+
+def human_size(size: int) -> str:
+    units = ("B", "K", "M", "G", "T", "P")
+    value = float(size)
+    for unit in units:
+        if abs(value) < 1024.0 or unit == units[-1]:
+            if unit == "B":
+                return f"{int(value)}{unit}"
+            return f"{value:.1f}{unit}"
+        value /= 1024.0
+    return f"{size}B"
+
+
+def display_name(path: Path) -> str:
+    """Escape control characters while leaving spaces and Unicode readable."""
+    result = []
+    for character in str(path):
+        if character == "\n":
+            result.append("\\n")
+        elif character == "\r":
+            result.append("\\r")
+        elif character == "\t":
+            result.append("\\t")
+        elif character.isprintable():
+            result.append(character)
+        else:
+            result.append(f"\\x{ord(character):02x}")
+    return "".join(result)
+
+
+def print_entries(entries: List[Entry], human_readable: bool) -> None:
+    sizes = [human_size(entry.size) if human_readable else str(entry.size) for entry in entries]
+    width = max((len(size) for size in sizes), default=1)
+    for entry, size in zip(entries, sizes):
+        modified = datetime.fromtimestamp(entry.mtime_ns / 1_000_000_000).strftime("%Y-%m-%d %H:%M")
+        print(f"{size:<{width}}  {modified}  {display_name(Path(entry.name))}")
+
+
+def main() -> int:
+    args = parse_args()
+    paths = [Path(value) for value in args.paths]
+    multiple_paths = len(paths) > 1
+    had_error = False
+
+    for index, path in enumerate(paths):
+        entries, path_error = collect(path, args.all, args.disk_usage)
+        had_error = had_error or path_error
+        sort_entries(entries, args.sort, args.reverse, args.directories_first)
+        if args.limit:
+            entries = entries[:args.limit]
+
+        if multiple_paths:
+            if index:
+                print()
+            print(f"{display_name(path)}:")
+        print_entries(entries, args.human_readable)
+
+    return 1 if had_error else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
