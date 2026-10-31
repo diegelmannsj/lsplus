@@ -7,6 +7,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-10-31
+
+### Changed
+
+- `-h` now displays help, matching `--help`.
+- Human-readable output remains the default and is still available explicitly
+  through `--human-readable`.
+
 ## [2.1.0] - 2026-10-31
 
 ### Added

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Callable, Iterable, List, Optional, Set, Tuple
 
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 
 
 @dataclass
@@ -70,7 +70,7 @@ def parse_args() -> argparse.Namespace:
         help="group directories before other entries",
     )
     parser.add_argument(
-        "-h", "--human-readable", dest="human_readable", action="store_true", default=True,
+        "--human-readable", dest="human_readable", action="store_true", default=True,
         help="display sizes with human-readable units (default)",
     )
     parser.add_argument(
@@ -82,7 +82,7 @@ def parse_args() -> argparse.Namespace:
         help="show allocated disk usage, recursively for directories",
     )
     parser.add_argument("--version", action="version", version="%(prog)s " + VERSION)
-    parser.add_argument("--help", action="help", help="show this help message and exit")
+    parser.add_argument("-h", "--help", action="help", help="show this help message and exit")
     return parser.parse_args()
 
 

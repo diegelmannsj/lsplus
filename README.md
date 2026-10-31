@@ -70,11 +70,11 @@ and displayed in separate labeled sections.
 | `-r`, `--reverse` | Reverse the selected sort order. |
 | `-a`, `--all` | Include hidden entries. |
 | `-d`, `--directories-first` | Group directories before other entries. |
-| `-h`, `--human-readable` | Display sizes with units such as `K`, `M`, and `G` (default). |
+| `--human-readable` | Display sizes with units such as `K`, `M`, and `G` (default). |
 | `--bytes` | Display sizes as raw byte counts. |
 | `--disk-usage` | Show allocated disk usage, recursively for directories. |
 | `--version` | Print the installed version. |
-| `--help` | Show command help. |
+| `-h`, `--help` | Show command help. |
 
 Time and size sorts are descending by default, so the newest or largest entries
 appear first. Name, extension, and type sorts are ascending. `--reverse` flips
