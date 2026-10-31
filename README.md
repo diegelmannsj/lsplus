@@ -5,12 +5,12 @@ sorting and output limits. The executable is named `,ls` to follow the author's
 convention of prefixing personal commands with a comma.
 
 By default, `,ls` lists the 10 most recently modified, non-hidden entries in the
-current directory. Each row contains the entry's size, modification time, and
-name.
+current directory. Each row contains the entry's human-readable size,
+modification time, and name.
 
 ```text
-6965  2026-10-30 18:37  ,ls
-737   2026-10-30 18:37  ,ls.sh
+6.8K  2026-10-30 18:37  ,ls
+737B  2026-10-30 18:37  ,ls.sh
 ```
 
 ## Requirements
@@ -33,6 +33,26 @@ ln -s ~/git/lsplus/,ls ~/bin/,ls
 Ensure `~/bin` is included in `PATH`. Because the installed command is a
 symlink, updates to the repository's `,ls` file take effect immediately.
 
+### Bash completion
+
+Install the included completion definition in Bash's per-user completion
+directory:
+
+```bash
+mkdir -p ~/.local/share/bash-completion/completions
+ln -s ~/git/lsplus/completions/,ls.bash \
+  ~/.local/share/bash-completion/completions/,ls
+```
+
+New Bash sessions will load it automatically when the `bash-completion` package
+is installed. To enable it in the current shell immediately, run:
+
+```bash
+source ~/git/lsplus/completions/,ls.bash
+```
+
+Completion covers option names, sort keys, common limits, and filesystem paths.
+
 ## Usage
 
 ```text
@@ -50,7 +70,8 @@ and displayed in separate labeled sections.
 | `-r`, `--reverse` | Reverse the selected sort order. |
 | `-a`, `--all` | Include hidden entries. |
 | `-d`, `--directories-first` | Group directories before other entries. |
-| `-h`, `--human-readable` | Display sizes with units such as `K`, `M`, and `G`. |
+| `-h`, `--human-readable` | Display sizes with units such as `K`, `M`, and `G` (default). |
+| `--bytes` | Display sizes as raw byte counts. |
 | `--disk-usage` | Show allocated disk usage, recursively for directories. |
 | `--version` | Print the installed version. |
 | `--help` | Show command help. |
@@ -73,10 +94,16 @@ Show every entry alphabetically, including hidden entries:
 ,ls --all --limit 0 --sort name
 ```
 
-Show the largest entries with human-readable sizes:
+Show the largest entries:
 
 ```bash
-,ls --sort size --human-readable
+,ls --sort size
+```
+
+Show sizes as exact byte counts:
+
+```bash
+,ls --bytes
 ```
 
 Show directories first and sort names in reverse order:
@@ -88,7 +115,7 @@ Show directories first and sort names in reverse order:
 Calculate recursive allocated disk usage for a directory:
 
 ```bash
-,ls --disk-usage --human-readable ~/Downloads
+,ls --disk-usage ~/Downloads
 ```
 
 List multiple locations:

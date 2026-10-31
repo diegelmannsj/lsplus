@@ -7,6 +7,17 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-10-31
+
+### Added
+
+- Bash tab completion for options, sort keys, common limits, and paths.
+- `--bytes` option for displaying raw byte counts.
+
+### Changed
+
+- Human-readable sizes are now enabled by default.
+
 ## [2.0.0] - 2026-10-30
 
 ### Added
