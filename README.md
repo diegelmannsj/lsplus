@@ -69,11 +69,11 @@ and displayed in separate labeled sections.
 | `-s KEY`, `--sort KEY` | Sort by `time`, `name`, `size`, `extension`, or `type`. |
 | `-r`, `--reverse` | Reverse the selected sort order. |
 | `-a`, `--all` | Include hidden entries. |
-| `-d`, `--directories-first` | Group directories before other entries. |
-| `--human-readable` | Display sizes with units such as `K`, `M`, and `G` (default). |
-| `--bytes` | Display sizes as raw byte counts. |
-| `--disk-usage` | Show allocated disk usage, recursively for directories. |
-| `--version` | Print the installed version. |
+| `-D`, `--directories-first` | Group directories before other entries. |
+| `-H`, `--human-readable` | Display sizes with units such as `K`, `M`, and `G` (default). |
+| `-b`, `--bytes` | Display sizes as raw byte counts. |
+| `-d`, `--disk-usage` | Show allocated disk usage, recursively for directories. |
+| `-V`, `--version` | Print the installed version. |
 | `-h`, `--help` | Show command help. |
 
 Time and size sorts are descending by default, so the newest or largest entries

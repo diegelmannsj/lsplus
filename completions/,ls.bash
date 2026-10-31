@@ -5,7 +5,7 @@ _lsplus_completion()
     local cur prev options sort_keys
     cur=${COMP_WORDS[COMP_CWORD]}
     prev=${COMP_WORDS[COMP_CWORD - 1]}
-    options='-n --limit -s --sort -r --reverse -a --all -d --directories-first -h --human-readable --bytes --disk-usage --version --help'
+    options='-n --limit -s --sort -r --reverse -a --all -D --directories-first -H --human-readable -b --bytes -d --disk-usage -V --version -h --help'
     sort_keys='time name size extension type'
 
     case $cur in

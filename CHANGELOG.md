@@ -7,6 +7,20 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-10-31
+
+### Added
+
+- `-d` as the short form of `--disk-usage`.
+- `-D` as the short form of `--directories-first`.
+- `-H` as the short form of `--human-readable`.
+- `-b` as the short form of `--bytes`.
+- `-V` as the short form of `--version`.
+
+### Changed
+
+- Reassigned `-d` from directories-first grouping to disk-usage calculation.
+
 ## [2.1.1] - 2026-10-31
 
 ### Changed
