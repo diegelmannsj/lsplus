@@ -1,7 +1,8 @@
 # lsplus
 
-`lsplus` is a compact, dependency-free directory listing tool with flexible
-sorting and output limits. The executable is named `,ls` to follow the author's
+`lsplus` is a compact directory listing tool with flexible sorting and output
+limits. It requires Python 3.9 or newer and uses only the Python standard
+library. The executable is named `,ls` to follow the author's
 convention of prefixing personal commands with a comma.
 
 By default, `,ls` lists the 10 most recently modified, non-hidden entries in the
