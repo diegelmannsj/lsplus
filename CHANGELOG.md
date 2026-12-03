@@ -7,6 +7,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed
+
+- Remove the legacy Bash executable, `,ls.sh`.
+
 ## [2.2.1] - 2026-12-02
 
 ### Fixed

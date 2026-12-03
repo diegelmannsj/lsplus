@@ -10,7 +10,7 @@ modification time, and name.
 
 ```text
 6.8K  2026-10-30 18:37  ,ls
-737B  2026-10-30 18:37  ,ls.sh
+4.0K  2026-10-30 18:37  README.md
 ```
 
 ## Requirements
@@ -143,12 +143,6 @@ are doubled so they can be distinguished from escape sequences.
 In disk-usage mode, a symlink is measured as a link even when it is supplied
 as a path argument. Hard-linked files count once within each entry's
 calculation.
-
-## Legacy Bash version
-
-The original Bash implementation is preserved as `,ls.sh`. It remains
-executable for comparison or fallback use, but new development targets the
-Python `,ls` command.
 
 ## Development
 
