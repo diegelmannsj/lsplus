@@ -61,7 +61,10 @@ Completion covers option names, sort keys, common limits, and filesystem paths.
 
 With no path, `,ls` lists the current directory. A directory argument lists its
 contents, while a file argument lists that file. Multiple paths are supported
-and displayed in separate labeled sections.
+and displayed in separate labeled sections. Options can appear between paths.
+Use `--` before a path that starts with a dash. Explicitly named hidden files
+are listed without `--all`, which controls the visibility of entries found
+inside a directory.
 
 | Option | Description |
 | --- | --- |
@@ -118,6 +121,12 @@ Calculate recursive allocated disk usage for a directory:
 ,ls --disk-usage ~/Downloads
 ```
 
+This reports allocated usage for each entry in `~/Downloads`, including
+recursive totals for its subdirectories. With a limit, disk usage is
+calculated only for as many entries as needed to fill the listing.
+Sorting by size requires calculating usage for all candidates before
+applying the limit.
+
 List multiple locations:
 
 ```bash
@@ -127,11 +136,13 @@ List multiple locations:
 ## Filename handling
 
 Paths are handled directly by Python rather than parsed from line-oriented shell
-output. Spaces and Unicode characters are preserved, while control characters
-such as newlines and tabs are escaped for readable one-entry-per-line output.
+output. Spaces and printable Unicode characters are preserved. Control
+characters such as newlines and tabs are escaped, and literal backslashes
+are doubled so they can be distinguished from escape sequences.
 
-Symlinks are not followed when calculating disk usage, and hard-linked files are
-not counted more than once within a single entry's calculation.
+In disk-usage mode, a symlink is measured as a link even when it is supplied
+as a path argument. Hard-linked files count once within each entry's
+calculation.
 
 ## Legacy Bash version
 

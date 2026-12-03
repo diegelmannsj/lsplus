@@ -7,6 +7,22 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-02
+
+### Fixed
+
+- List explicitly named hidden files and report missing hidden paths.
+- Measure explicitly named directory symlinks as links in disk-usage mode.
+- Escape literal backslashes to distinguish them from escaped control characters.
+- Accept options between path arguments.
+- Keep modification times from rounding up across minute boundaries.
+
+### Performance
+
+- Defer recursive disk-usage calculation until after sorting unless sorting
+  by size, and stop once the listing reaches its limit.
+- Reuse metadata already read for each entry when calculating disk usage.
+
 ## [2.2.0] - 2026-10-31
 
 ### Added
