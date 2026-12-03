@@ -9,10 +9,28 @@ By default, `,ls` lists the 10 most recently modified, non-hidden entries in the
 current directory. Each row contains the entry's human-readable size,
 modification time, and name.
 
-```text
-6.8K  2026-10-30 18:37  ,ls
-4.0K  2026-10-30 18:37  README.md
+To include hidden entries, group directories first, sort by size, and show
+up to ten rows, run:
+
+```bash
+,ls --all --directories-first --sort size --limit 10 project/
 ```
+
+```text
+40B     2026-12-02 02:50  tests
+40B     2026-12-02 03:51  src
+40B     2026-12-02 10:58  assets
+18.0M   2026-12-02 09:57  demo recording.mp4
+1.2M    2026-12-02 04:52  résumé.pdf
+282.0K  2026-12-02 05:53  report.csv
+42.0K   2026-12-02 08:56  diagram.png
+3.5K    2026-12-02 11:59  README.md
+212B    2026-12-02 13:00  .gitignore
+87B     2026-12-02 06:54  notes\nfrom review.txt
+```
+
+Each group is sorted largest first. The newline in the last filename appears
+as `\n` so the entry fits on one row.
 
 ## Requirements
 
